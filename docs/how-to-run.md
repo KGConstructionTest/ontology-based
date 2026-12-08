@@ -55,7 +55,7 @@ Bash equivalent: `curl http://127.0.0.1:5100/health`. Once healthy, send the [RE
 
 ## Pipeline settings
 
-The two generation APIs use these defaults in their configuration and `.env.example` files. Settings in an existing `.env` can override them.
+The API uses these defaults in its configuration and `.env.example` file. Settings in an existing `.env` can override them.
 
 | Setting | Default |
 | --- | --- |
@@ -67,12 +67,12 @@ The two generation APIs use these defaults in their configuration and `.env.exam
 | `OLLAMA_TEMPERATURE` | `0` |
 | `OLLAMA_TOP_K` / `OLLAMA_TOP_P` / `OLLAMA_MIN_P` | `1` / `1` / `0` |
 | `OLLAMA_NUM_CTX` / `OLLAMA_NUM_PREDICT` | `8192` / `2048` |
-| `OLLAMA_TIMEOUT_SECONDS` | `660` seconds per model call |
+| `OLLAMA_TIMEOUT_SECONDS` | `660` seconds; also caps the total analysis budget |
 | `OLLAMA_STOP` | Empty; no stop sequence |
 
 Use a base Ollama URL; the client calls `/api/generate`. The ontology adapter uses the same endpoint for grounding and RDF. The model must return an RDF string as raw Turtle for the RDF stage. RDFLib parses it, rejects an empty graph and serializes the graph as Turtle in the HTTP `rdf` field. JSON wrappers are invalid RDF output.
 
-Both pipelines use RDF retries with `max_rdf_attempts` clamped to 1-3. Ontology additionally corrects up to three invalid grounding replies within `MAX_TOOL_ROUNDS`; that separate budget does not repeat successful lookups. A complete request may include several model calls, so the per-call timeout is not a total analysis budget. See the [prompt guide](prompt.md) for the exact template difference and parser behavior.
+RDF retries use `max_rdf_attempts` clamped to 1-3. Grounding corrects up to three invalid replies within `MAX_TOOL_ROUNDS`; this separate retry limit does not repeat successful lookups. Grounding, MCP calls and RDF attempts share the total analysis deadline described below. See the [prompt guide](prompt.md) for the grounding protocol and parser behavior.
 
 Ontology-specific settings:
 

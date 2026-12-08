@@ -27,7 +27,7 @@ These commands also work in Bash. Formatting and lint checks do not modify files
 
 Tests cover `/api/generate` payloads, prompted grounding actions, real service/client integration with simulated IO, MCP dispatch and result reuse, invalid-grounding correction and exhaustion, raw invalid-response logging, RDFLib parsing/serialization, arbitrary declared namespaces, label-only graphs and RDF retry behavior. The generation adapter returns assistant content directly, without a chat envelope.
 
-External services are replaced with test doubles; these tests do not need a running Ollama instance or live Wikidata. Removed NED retry modes and retired datatype-lexical validation are no longer part of either pipeline.
+External services are replaced with test doubles; these tests do not need a running Ollama instance or live Wikidata. Removed NED retry modes and retired datatype-lexical validation are no longer part of this API.
 
 Run only unit tests with `python -m pytest tests/unit`, or integration tests with `python -m pytest tests/integration`.
 
@@ -39,7 +39,7 @@ With the notebook requirements installed, run from the combined workspace root:
 python -m unittest discover -s notebooks/tests -v
 ```
 
-These checks verify the single MCP sentence in the ontology few-shot template, identical system/retry files, matching prompt paths and LLM defaults, expanded Compose settings, notebook generation, evaluation and resume behavior. Project virtual environments are used for client request capture; missing environments cause those captures to be skipped.
+These checks cover prompt paths, LLM configuration, expanded Compose settings, notebook generation, evaluation and resume behavior. Project virtual environments are used for client request capture; missing environments cause those captures to be skipped.
 
 ## Live verification
 

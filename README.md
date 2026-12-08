@@ -32,7 +32,7 @@ $body = @{ text = "Mango is a tropical fruit." } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5100/analyze -ContentType application/json -Body $body
 ```
 
-Ontology-based shares prompt-based's `/api/generate` endpoint, default LLM settings, system prompt, examples and retry template. Its task prompt adds exactly one sentence:
+Ontology-based uses Ollama's `/api/generate` endpoint for grounding and RDF generation. Its task prompt includes the following instruction:
 
 > Use Wikidata MCP during grounding to resolve entities before generating the RDF graph.
 

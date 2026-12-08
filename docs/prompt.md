@@ -10,11 +10,11 @@
 | `DEFAULT_PROMPT_NAME` | `prompts/few-shot.txt` |
 | RDF retry template | `prompts/retry.txt` |
 
-The [system prompt](../prompt/system/knowledge_graph.txt), examples, remaining task instructions and retry template match prompt-based. The [few-shot template](../prompt/prompts/few-shot.txt) differs by exactly one added sentence:
+The [system prompt](../prompt/system/knowledge_graph.txt) defines the RDF output contract. The [few-shot template](../prompt/prompts/few-shot.txt) supplies extraction instructions, examples and the original source text, including this grounding instruction:
 
 > Use Wikidata MCP during grounding to resolve entities before generating the RDF graph.
 
-The combined-workspace regression check verifies that removing only this sentence makes the few-shot files identical. The system and retry files must remain identical without any removal.
+The RDF correction and regeneration templates control subsequent attempts while preserving the original extraction task and available evidence.
 
 ## Grounding phase
 
@@ -38,9 +38,9 @@ Dependent entity lookups must use IDs returned by earlier visible evidence. An u
 
 ## RDF phase
 
-The task contains the complete original text and the same examples as prompt-based, plus the single MCP instruction. Tool result messages are supplied as data in a separate `<<<WIKIDATA_MCP_EVIDENCE>>>` block before the task. Grounding instructions, tool-request messages, completion markers and discarded drafts are excluded from the RDF context.
+The task contains the complete original text, few-shot examples and the MCP instruction. Tool result messages are supplied as data in a separate `<<<WIKIDATA_MCP_EVIDENCE>>>` block before the task. Grounding instructions, tool-request messages, completion markers and discarded drafts are excluded from the RDF context.
 
-The RDF phase cannot execute tools. RDF correction retains the evidence without repeating lookups. If there are no tool results, only the ontology task is sent; compared with prompt-based, its sole template difference is the MCP sentence. The complete HTTP prompts can therefore differ because one pipeline has retrieved evidence, even though their extraction templates differ by only one sentence.
+The RDF phase cannot execute tools. RDF correction retains the evidence without repeating lookups. If there are no tool results, the task is sent without an evidence block.
 
 ## RDF output and validation
 
@@ -56,7 +56,7 @@ Serialization may reorder prefixes and statements, use Turtle abbreviations, rem
 
 There are up to three RDF attempts, including the initial response. `max_rdf_attempts` can lower that limit and is clamped to 1-3. With three attempts, the second uses the original task, complete latest response and parser error through `prompts/retry.txt`; the final attempt regenerates from the original task through `prompts/regenerate.txt`, excluding invalid drafts and parser excerpts to reduce copying. With a two-attempt budget, the second attempt is regeneration. Both strategies preserve the source, system prompt, model parameters and completed MCP evidence. Raw failures and errors remain in the logs. No additional attempt is introduced.
 
-Focused diagnostics can identify parser lines, missing objects, unbound prefixes, incomplete statements, bare numeric datatype suffixes, prose, extra tokens, four-resource statements and repeated complete statements. Four-resource feedback identifies the actual lines and explains why renaming a predicate does not remove an extra term. They provide feedback without modifying the graph. The retry builder is RDF-only; it has no NED correction mode or diagnostics for the removed datatype-lexical validator. Both projects use the same [retry template](../prompt/prompts/retry.txt).
+Focused diagnostics can identify parser lines, missing objects, unbound prefixes, incomplete statements, bare numeric datatype suffixes, prose, extra tokens, four-resource statements and repeated complete statements. Four-resource feedback identifies the actual lines and explains why renaming a predicate does not remove an extra term. They provide feedback without modifying the graph. The retry builder is RDF-only; it has no NED correction mode or diagnostics for the removed datatype-lexical validator. See the [retry template](../prompt/prompts/retry.txt).
 
 ## Loading and changes
 
@@ -70,12 +70,12 @@ Prompt files are loaded per request. Restart the API after Python changes. Docke
 
 The HTTP `source_attribution` label is fixed metadata; inspect `mcp_calls` to determine whether a consultation actually occurred. Successful parsing does not establish that graph IDs came from evidence or that the extracted facts are correct.
 
-Missing-object feedback explains that extending a predicate name still leaves a two-term statement, gives a generic invalid/valid three-term example, and asks the model to check every statement. Both base prompts demonstrate coordinated actions with separate object terms. Corrections are generated by the model; the application never invents an object or repairs Turtle before RDFLib parsing.
+Missing-object feedback explains that extending a predicate name still leaves a two-term statement, gives a generic invalid/valid three-term example, and asks the model to check every statement. The few-shot prompt demonstrates coordinated actions with separate object terms. Corrections are generated by the model; the application never invents an object or repairs Turtle before RDFLib parsing.
 
-The shared few-shot prompt also demonstrates coordinated actions (a workshop creates furniture while repairing tools) as two complete triples. Retry diagnostics list each detected two-term resource statement with its actual subject, predicate and `object=MISSING`, including statements after the first parser error. The final retry instruction asks for re-extraction from the original source rather than copying the invalid draft. These diagnostics do not supply or invent object values.
+The few-shot prompt also demonstrates coordinated actions (a workshop creates furniture while repairing tools) as two complete triples. Retry diagnostics list each detected two-term resource statement with its actual subject, predicate and `object=MISSING`, including statements after the first parser error. The final retry instruction asks for re-extraction from the original source rather than copying the invalid draft. These diagnostics do not supply or invent object values.
 
-For excess resource terms, retry diagnostics enumerate every actual term and report the count instead of just quoting the line. The shared prompt models linking-verb relation phrases with one property (for example, `kg:part_of`). Corrections must rebuild the relation from source, rather than rename an extra term or remove its final object. This applies to arbitrary source texts; there are no entity-specific rewrite rules.
+For excess resource terms, retry diagnostics enumerate every actual term and report the count instead of just quoting the line. The prompt models linking-verb relation phrases with one property (for example, `kg:part_of`). Corrections must rebuild the relation from source, rather than rename an extra term or remove its final object. This applies to arbitrary source texts; there are no entity-specific rewrite rules.
 
-The shared instructions no longer recommend a generic `kg:is` property for relation phrases. A linking verb belongs to the phrase represented by a single source-derived property. This is a generation instruction; RDFLib validation still accepts any syntactically valid RDF predicate. The corrective retry preserves the complete invalid draft and parser error as correction context and ends with the original task. The final regeneration prompt contains only fresh extraction instructions and the original task; invalid drafts remain in logs.
+The instructions no longer recommend a generic `kg:is` property for relation phrases. A linking verb belongs to the phrase represented by a single source-derived property. This is a generation instruction; RDFLib validation still accepts any syntactically valid RDF predicate. The corrective retry preserves the complete invalid draft and parser error as correction context and ends with the original task. The final regeneration prompt contains only fresh extraction instructions and the original task; invalid drafts remain in logs.
 
 Excess-term diagnostics recognize quoted literals with language tags or datatype suffixes as single RDF objects, so they also identify an extra resource immediately before a literal. RDF-type prefix errors explain the standard `a` keyword or its RDF namespace declaration. An intransitive activity may use a source-derived literal rather than an invented recipient. These are correction instructions, not local graph rewrites or additional validation policies.
