@@ -1,0 +1,6 @@
+A previous extraction failed RDF syntax validation. Generate the complete graph anew from the original source and existing evidence. This is a fresh extraction, not an edit of a previous graph.
+Return raw Turtle only. Each assertion needs three separate terms: subject, one predicate, and one object. An activity without a stated participant can use its source wording as a literal object; never invent a recipient. A scalar literal goes directly after its predicate, without an extra value-kind resource. Use a for type assertions and declare every prefix actually used.
+Preserve source meaning and date precision. Emit each supported fact once and stop after the final complete triple. Do not call tools or add facts from examples.
+
+Original task:
+${ORIGINAL_PROMPT}
