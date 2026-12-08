@@ -1,0 +1,17 @@
+The previous ${TASK} response failed validation. Return the complete corrected response in the original task's format, using the fully populated original prompt, the full latest LLM response, and the full validation error below. Do not return a patch or explanation.
+Preserve the original source meaning, values, resolved identities, and evidence constraints. Previous output, diagnostics, and errors are correction context, not new source text. Use existing evidence; do not call tools or invent facts, identifiers, missing participants, or tool results.
+For RDF, return raw Turtle only, starting with the required prefixes. Write each distinct complete subject predicate object triple once, with a period; never return a two-term line. A source-stated purpose without a patient can use its verb as a literal object or a labeled action resource. Match calendar datatypes to the source precision without dropping its day or changing its value. Correct the reported fault throughout the graph, then stop after its last complete triple.
+
+Previous invalid response:
+${INVALID_RESPONSE}
+
+${RDF_DIAGNOSTIC}
+Validation error:
+${VALIDATION_ERROR}
+
+Re-extract the complete graph from the original source using the diagnostics above. Before returning, check every relation for three separate terms: subject, predicate, object. Rebuild every statement with excess terms using one relation property and one object; a linking verb must not precede another predicate. Replace every diagnosed incomplete statement with a source-supported complete triple, or omit it if the source supplies no object. Do not copy an invalid statement from the previous draft. Return raw Turtle only, without Markdown, JSON, comments, or correction notes.
+
+The correction context ends here. Perform the original extraction task below anew, using the original source and existing evidence. The previous draft is not a template to copy.
+
+Original prompt:
+${ORIGINAL_PROMPT}

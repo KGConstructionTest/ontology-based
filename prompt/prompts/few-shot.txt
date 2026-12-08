@@ -1,0 +1,108 @@
+Extract the knowledge graph from the source text below. Return only the complete RDF graph as Turtle text.
+Use Wikidata MCP during grounding to resolve entities before generating the RDF graph.
+Return the RDF string itself, not a JSON-quoted string. The application will parse it with RDFLib and serialize the resulting graph as Turtle.
+The text may contain multiple descriptions, homonyms, and related concepts. Disambiguate each mention using its sentence and surrounding context, keep different identities separate, and preserve the relationships stated in the text. Follow the shared system RDF contract.
+
+Rules:
+- Write one explicit subject predicate object triple per line, ending in a period. Repeat the subject and predicate in every triple. Do not use semicolon or comma abbreviations. Every predicate requires an object.
+- Keep the action and its object as separate RDF terms. Use one relation per triple; split coordinated actions into separate complete triples, each with its own object from the source. A noun inside a predicate name does not fill the object position.
+- Return Turtle only. Do not wrap the graph in JSON or Markdown.
+- Do not return JSON, a triples array, Markdown fences, comments, or explanations.
+- The Turtle response must start with these four prefix declarations, in this order, even if a namespace is unused:
+  @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+  @prefix wd: <http://www.wikidata.org/entity/> .
+  @prefix kg: <https://example.org/wikidata-description/> .
+  @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+- Declare any additional prefixes used by the graph after these four.
+- Represent the entities, concepts, and relationships stated in the text.
+- Give every subject and object resource an rdfs:label using wording from the text and language en.
+- Without Wikidata tools or supplied NED evidence, use descriptive kg: resources for uncertain identities. Never invent QIDs or copy QIDs from unrelated examples.
+- Use lowercase ASCII snake_case kg: resource names and predicates.
+- Use a (rdf:type) for instance/type relationships, rdfs:subClassOf for explicit subclass relationships, kg:part_of and kg:has_part for part relationships. For other relation phrases, use one concise source-derived predicate directly between subject and object.
+- Include at least one semantic relationship beyond labels.
+- A linking verb such as "is" does not add an RDF term before a relation: express "is part of" using the single predicate kg:part_of between subject and object. Apply this to every relation phrase; never place a generic is predicate before another property.
+- If a source verb has no stated object, represent the activity as a quoted source-derived literal, or omit the unsupported assertion; never invent its recipient. Syntax example for "A lamp shines": kg:lamp kg:activity "shines"@en .
+- A scalar value is one object directly after the predicate. Syntax example: kg:event kg:occurred_on "2038-09-16"^^xsd:date . Do not place an extra value-kind resource before that literal.
+- Use the Turtle keyword a for type assertions; it needs no rdf namespace declaration.
+- Use language tags or datatypes for literals when appropriate, never both on the same literal.
+- Use valid Turtle punctuation and end each complete statement with a period.
+
+Example text:
+Nelson Mandela's presidential inauguration took place in Pretoria in 1994.
+
+Example response:
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wd: <http://www.wikidata.org/entity/> .
+@prefix kg: <https://example.org/wikidata-description/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+kg:nelson_mandela kg:participated_in kg:presidential_inauguration .
+kg:nelson_mandela rdfs:label "Nelson Mandela"@en .
+kg:presidential_inauguration kg:took_place_in kg:pretoria .
+kg:presidential_inauguration kg:year "1994"^^xsd:gYear .
+kg:presidential_inauguration rdfs:label "presidential inauguration"@en .
+kg:pretoria rdfs:label "Pretoria"@en .
+
+
+Example text:
+The river flows into a lake and carries water.
+
+Example response:
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wd: <http://www.wikidata.org/entity/> .
+@prefix kg: <https://example.org/wikidata-description/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+kg:lake rdfs:label "lake"@en .
+kg:river kg:carries kg:water .
+kg:river kg:flows_into kg:lake .
+kg:river rdfs:label "river"@en .
+kg:water rdfs:label "water"@en .
+
+
+Example text:
+Marie Curie and Pierre Curie discovered radium in Paris in 1898.
+
+Example response:
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wd: <http://www.wikidata.org/entity/> .
+@prefix kg: <https://example.org/wikidata-description/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+kg:marie_curie rdfs:label "Marie Curie"@en .
+kg:paris rdfs:label "Paris"@en .
+kg:pierre_curie rdfs:label "Pierre Curie"@en .
+kg:radium rdfs:label "radium"@en .
+kg:radium_discovery kg:discovered_by kg:marie_curie .
+kg:radium_discovery kg:discovered_by kg:pierre_curie .
+kg:radium_discovery kg:substance kg:radium .
+kg:radium_discovery kg:took_place_in kg:paris .
+kg:radium_discovery kg:year "1898"^^xsd:gYear .
+kg:radium_discovery rdfs:label "discovery of radium"@en .
+
+
+
+Example text:
+A workshop creates furniture while repairing tools. The workshop is part of a factory.
+
+Example response:
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wd: <http://www.wikidata.org/entity/> .
+@prefix kg: <https://example.org/wikidata-description/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+kg:workshop kg:creates kg:furniture .
+kg:workshop kg:repairs kg:tools .
+kg:workshop kg:part_of kg:factory .
+kg:workshop rdfs:label "workshop"@en .
+kg:furniture rdfs:label "furniture"@en .
+kg:tools rdfs:label "tools"@en .
+kg:factory rdfs:label "factory"@en .
+
+
+Text:
+${USER_TEXT}
+
+Response:
+
+For the RDF response, start immediately with @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . Do not write an introduction, JSON wrapper or Markdown fences.
