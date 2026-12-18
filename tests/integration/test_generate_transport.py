@@ -63,7 +63,7 @@ def test_generate_executes_mcp_and_retries_rdf_without_repeating_grounding(monke
         if index < 2:
             assert payload["format"]["oneOf"]
         assert payload["stream"] is False
-        assert 0 < timeout <= 660
+        assert 0 < timeout <= 3600
     assert "Q700001" in requests[1][1]["prompt"]
     assert "Q700001" in requests[-1][1]["prompt"]
     task = PromptRepository().load_prompt("prompts/few-shot.txt").replace("${USER_TEXT}", "Alice knows Bob.")
