@@ -58,7 +58,7 @@ class OntologyKnowledgeGraphService:
         max_tool_result_chars: int = 1500,
         require_mcp: bool = True,
         request_logger: RequestLogger | None = None,
-        analyze_timeout_seconds: float = 660.0,
+        analyze_timeout_seconds: float = 3600.0,
     ) -> None:
         self.prompt_repository = prompt_repository
         self.default_prompt = default_prompt

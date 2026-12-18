@@ -87,7 +87,7 @@ def test_dotenv_example_contains_requested_generation_settings_and_log_paths():
         "OLLAMA_TOP_P": "1",
         "OLLAMA_MIN_P": "0",
         "OLLAMA_NUM_PREDICT": "2048",
-        "OLLAMA_TIMEOUT_SECONDS": "660",
+        "OLLAMA_TIMEOUT_SECONDS": "3600",
     }
     assert settings["OLLAMA_JSONL_PATH"] == "logs/ollama_responses.jsonl"
     assert settings["ANALYZE_LOG_PATH"] == "logs/analyze_log.jsonl"

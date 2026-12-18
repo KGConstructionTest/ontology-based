@@ -67,7 +67,7 @@ The API uses these defaults in its configuration and `.env.example` file. Settin
 | `OLLAMA_TEMPERATURE` | `0` |
 | `OLLAMA_TOP_K` / `OLLAMA_TOP_P` / `OLLAMA_MIN_P` | `1` / `1` / `0` |
 | `OLLAMA_NUM_CTX` / `OLLAMA_NUM_PREDICT` | `8192` / `2048` |
-| `OLLAMA_TIMEOUT_SECONDS` | `660` seconds; also caps the total analysis budget |
+| `OLLAMA_TIMEOUT_SECONDS` | `3600` seconds; also caps the total analysis budget |
 | `OLLAMA_STOP` | Empty; no stop sequence |
 
 Use a base Ollama URL; the client calls `/api/generate`. The ontology adapter uses the same endpoint for grounding and RDF. The model must return an RDF string as raw Turtle for the RDF stage. RDFLib parses it, rejects an empty graph and serializes the graph as Turtle in the HTTP `rdf` field. JSON wrappers are invalid RDF output.
@@ -110,4 +110,4 @@ docker compose up -d --build ontology-based
 
 ### Total analysis deadline
 
-`OLLAMA_TIMEOUT_SECONDS` is also the total analysis budget (660 seconds by default), including grounding and RDF attempts. Each Ollama request and, in ontology-based, each MCP request uses the smaller of its configured timeout and the remaining analysis time. Budget state is isolated per request. An exhausted budget returns HTTP 504 before starting another model call; three attempts are a maximum, not a guarantee that all fit in the deadline. The default notebook read timeout is 700 seconds.
+`OLLAMA_TIMEOUT_SECONDS` is also the total analysis budget (3600 seconds by default), including grounding and RDF attempts. Each Ollama request and, in ontology-based, each MCP request uses the smaller of its configured timeout and the remaining analysis time. Budget state is isolated per request. An exhausted budget returns HTTP 504 before starting another model call; three attempts are a maximum, not a guarantee that all fit in the deadline. The default notebook read timeout is 3660 seconds.
